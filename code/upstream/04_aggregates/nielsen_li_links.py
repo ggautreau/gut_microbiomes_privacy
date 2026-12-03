@@ -4,7 +4,8 @@
     python3 -I nielsen_li_links.py OUT.json [ROWS_V4.json NIELSEN_LI.json]      # the optional files give the sensitivity of the headline rate
 
 Inputs (local): the rows of the 831 donors (rows_v2_full.json), the results of the queries of the donors, the BioSample tables and the list of the HGM set (adultes_data_v2/: results.jsonl, biosample_runs.json, curated_sample_biosample.json, logan_gut_wgs_narrow_ids.txt.gz), the answers of the reverse queries of the Li samples (nielsen_li_validation/reverse/answers.jsonl, made with the same
-service and the same request as the first queries), the curated metadata and species tables of the two cohorts, and the run table of the ENA (public).
+service and the same request as the first queries), the answers of the Nielsen queries of the shared identifiers that have one Nielsen sample (nielsen_li_validation/forward/answers.jsonl,
+forward_queries_query.py), the curated metadata and species tables of the two cohorts, and the run table of the ENA (public).
 Definitions (as in nielsen_li_overlap.py and Supplementary Note 1). The two cohorts carry the same subject_id for 44 patients. For a query of one cohort, the OTHER SAMPLE ACROSS COHORTS is the most similar run of a stool
 sample of the other cohort with the same subject_id; similarities of 0.99 or more (quasi-exact re-deposits) are ignored; the runs of every sample of that subject_id, in either cohort, are neither the other sample across cohorts nor runs of other people; a run of other people is any other run
 of the HGM set (291,881 human gut metagenomes); rank = 1 + the runs of other people that are strictly more similar than the other sample across cohorts.
@@ -18,6 +19,7 @@ OUT = sys.argv[1]
 P = "local"
 DATA = f"{P}/adultes_data_v2"
 VAL = f"{P}/nielsen_li_validation"
+FWD = f"{VAL}/forward"
 CRO = "local/crocodeel_valles/matrices"
 DUP = 0.99
 ST = {"N": "NielsenHB_2014", "L": "LiJ_2014"}
@@ -81,6 +83,25 @@ out["forward"] = dict(donors=len(fwd), with_li_sample=len(f35), in_list=sum(x["p
                       median_best_impostor=S.median(x["best_imp"] for x in f35), ranks=sorted(x["rank"] for x in f35 if x["rank"] is not None),
                       p=[x["p"] for x in f35], within_p=[x["within_p"] for x in f35], best_imp=[x["best_imp"] for x in f35])
 out["forward"]["li_closer_than_within"] = sum(1 for x in f35 if x["p"] is not None and x["p"] > x["within_p"])
+
+# ------------------------------------------------------------------ the sketch index, Nielsen -> Li, one Nielsen query for each shared identifier (panel B of Supplementary Fig. 2)
+# the donors of Nielsen are the queries above; the other shared identifiers have one Nielsen sample, queried with its largest indexed run (forward_queries_prep.py, forward_queries_query.py)
+fwd_single = []
+for l in open(f"{FWD}/answers.jsonl"):
+    j = json.loads(l)
+    if "results" not in j:
+        continue
+    w = who[j["run"]]
+    assert w[0] == "N" and w[1] == j["subject"], "a forward query is a run of the Nielsen sample of its subject"
+    p, rk, bi = score_query(j["results"], j["run"], w[1], "L")
+    fwd_single.append(dict(subject=w[1], run=j["run"], p=p, rank=rk))
+donors_shared = {r["subject"] for r in rows if r["study"] == ST["N"]} & set(shared)
+single_shared = {x["subject"] for x in fwd_single}
+assert len(donors_shared) == len(f35) and len(single_shared) == len(fwd_single) and not donors_shared & single_shared and donors_shared | single_shared == set(shared), "one Nielsen query for each shared identifier"
+f_all = [(x["p"], x["rank"]) for x in f35] + [(x["p"], x["rank"]) for x in fwd_single]
+out["forward_shared"] = dict(queries=len(f_all), donors=len(f35), single_sample=len(fwd_single), in_list=sum(p is not None for p, rk in f_all), rank1=sum(rk == 1 for p, rk in f_all),
+                             top10=sum(rk is not None and rk <= 10 for p, rk in f_all), ranks=sorted(rk for p, rk in f_all if rk is not None),
+                             single_sample_in_list=sum(x["p"] is not None for x in fwd_single), single_sample_rank1=sum(x["rank"] == 1 for x in fwd_single))
 
 # ------------------------------------------------------------------ the sketch index, Li -> Nielsen (new queries, one per Li sample of a shared patient)
 rev = []
@@ -176,6 +197,11 @@ out["species"]["within_nielsen_bc"] = dict(same_patient_pairs=int(sameN.sum()), 
 Dbc = DIST["Bray-Curtis"]
 out["species"]["bc_groups"] = dict(matched=[float(x) for x in Dbc[same]], other_cross_quantiles=[float(x) for x in np.percentile(Dbc[~same], [5, 25, 50, 75, 95])],
                                    within_same=[float(x) for x in dN[sameN]], within_diff_quantiles=[float(x) for x in np.percentile(dN[~sameN], [5, 25, 50, 75, 95])])
+# the same point of comparison inside Li: the samples of two subjects (panel D of Supplementary Fig. 2)
+BCL = bc(XL, XL); iuL = np.triu_indices(len(sL), 1)
+sameL = (sL[:, None] == sL[None, :])[iuL]; dL = BCL[iuL]
+out["species"]["within_li_bc"] = dict(same_subject_pairs=int(sameL.sum()), median_same_subject=float(np.median(dL[sameL])), median_different_subjects=float(np.median(dL[~sameL])))
+out["species"]["bc_groups"]["within_li_quantiles"] = [float(x) for x in np.percentile(dL[~sameL], [5, 25, 50, 75, 95])]
 
 # ------------------------------------------------------------------ the curated metadata of the shared patients (sex, age, BMI)
 cmd = {}
@@ -196,6 +222,13 @@ out["metadata_cmd"] = dict(conc)
 point = lambda r: re.split(r"[-_]", r["sample_id"])[-1]                                      # the time point, as the last part of the sample name
 two_one = sum(sorted(point(r) for r in cmd[(ST["N"], sj)]) == ["0", "2"] and [point(r) for r in cmd[(ST["L"], sj)]] == ["1"] for sj in shared)
 out["time_points"] = dict(patients=len(shared), two_nielsen_one_li=two_one, others=len(shared) - two_one)
+
+# ------------------------------------------------------------------ the identifiers of the two cohorts by their numbers of stool samples (panel A of Supplementary Fig. 2)
+nN = collections.Counter(subj_of["N"].values()); nL = collections.Counter(subj_of["L"].values())
+by_samples = collections.Counter((nN[s], nL[s]) for s in shared)
+oneN = [s for s in nN if s not in nL and nN[s] >= 2]; oneL = [s for s in nL if s not in nN and nL[s] >= 2]        # two or more samples in one cohort, none in the other
+out["identifiers"] = dict(shared=len(shared), shared_by_samples=[[a, b, k] for (a, b), k in sorted(by_samples.items(), key=lambda kv: -kv[1])],          # [stool samples in Nielsen, in Li, identifiers]
+                          one_cohort_two_samples=dict(nielsen=len(oneN), nielsen_samples=sum(nN[s] for s in oneN), li=len(oneL), li_samples=sum(nL[s] for s in oneL)))
 
 # ------------------------------------------------------------------ the identifiers are not a clean unit of person (curated metadata only)
 byN = collections.defaultdict(list); byL = collections.defaultdict(list)
@@ -265,13 +298,15 @@ for proj in ("PRJEB1220", "PRJEB5224"):
         ena_runs[r_["run_accession"]] = (r_["library_layout"], r_["instrument_model"], int(r_["base_count"]) / 1e9)
 qr = {t: [ena_runs[res[(r["study"], r["subject"])]["run"]] for r in rows if r["study"] == ST[t]] for t in ST}
 out["queried_runs"] = {t: dict(n=len(v), paired=sum(x[0] == "PAIRED" for x in v), models=dict(collections.Counter(x[1] for x in v)), gbp_median=float(np.median([x[2] for x in v])), below_half_gbp=sum(x[2] < 0.5 for x in v)) for t, v in qr.items()}
+qs = [ena_runs[x["run"]] for x in fwd_single]                                  # the Nielsen queries of the shared identifiers with one Nielsen sample
+out["queried_runs_single_sample"] = dict(n=len(qs), paired=sum(x[0] == "PAIRED" for x in qs), models=dict(collections.Counter(x[1] for x in qs)), gbp_median=float(np.median([x[2] for x in qs])))
 rows_kept = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else None
 if rows_kept:
     k_stock = sum(1 for r in rows_kept if r["rank_any_narrow"] == 1)
     nl_ = json.load(open(sys.argv[3]))
     asc = k_stock + nl_["nielsen_rank1_before"] + nl_["li_rank1_before"]; mrg = k_stock + nl_["nielsen_rank1_after"] + nl_["li_rank1_after"]; tot = len(rows_kept) + nl_["nielsen_donors"] + nl_["li_donors"]
     out["sensitivity"] = dict(kept_first=k_stock, kept=len(rows_kept), with_two_cohorts_as_counted=dict(first=asc, donors=tot), with_two_cohorts_merged=dict(first=mrg, donors=tot))
-out["max_similarity_to_same_identifier_sample"] = max([x for x in out["forward"]["p"] if x is not None] + [x for x in out["reverse"]["p"] if x is not None])
+out["max_similarity_to_same_identifier_sample"] = max([x for x in out["forward"]["p"] if x is not None] + [x for x in out["reverse"]["p"] if x is not None] + [x["p"] for x in fwd_single if x["p"] is not None])
 
 json.dump(out, open(OUT, "w"), indent=1)
 

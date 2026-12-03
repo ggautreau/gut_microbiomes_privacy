@@ -159,6 +159,60 @@
   ],
   "li_closer_than_within": 25
  },
+ "forward_shared": {
+  "queries": 44,
+  "donors": 35,
+  "single_sample": 9,
+  "in_list": 42,
+  "rank1": 36,
+  "top10": 40,
+  "ranks": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   3,
+   5,
+   6,
+   11,
+   2752
+  ],
+  "single_sample_in_list": 8,
+  "single_sample_rank1": 7
+ },
  "reverse": {
   "queries": 45,
   "patients": 44,
@@ -541,7 +595,19 @@
     0.7289635193479167,
     0.8073313117300491,
     0.9077825295724755
+   ],
+   "within_li_quantiles": [
+    0.5384856591221945,
+    0.656640965246039,
+    0.7436215692556525,
+    0.8316803574075551,
+    0.937381547689913
    ]
+  },
+  "within_li_bc": {
+   "same_subject_pairs": 15,
+   "median_same_subject": 0.428818689391116,
+   "median_different_subjects": 0.7436215692556525
   }
  },
  "metadata_cmd": {
@@ -557,6 +623,32 @@
   "patients": 44,
   "two_nielsen_one_li": 35,
   "others": 9
+ },
+ "identifiers": {
+  "shared": 44,
+  "shared_by_samples": [
+   [
+    2,
+    1,
+    35
+   ],
+   [
+    1,
+    1,
+    8
+   ],
+   [
+    1,
+    2,
+    1
+   ]
+  ],
+  "one_cohort_two_samples": {
+   "nielsen": 43,
+   "nielsen_samples": 86,
+   "li": 6,
+   "li_samples": 16
+  }
  },
  "curation": {
   "shared_with_inconsistent_records": 4,
@@ -659,6 +751,14 @@
    "gbp_median": 5.18860586,
    "below_half_gbp": 1
   }
+ },
+ "queried_runs_single_sample": {
+  "n": 9,
+  "paired": 9,
+  "models": {
+   "Illumina Genome Analyzer IIx": 9
+  },
+  "gbp_median": 3.559048571
  },
  "sensitivity": {
   "kept_first": 454,

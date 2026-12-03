@@ -39,7 +39,7 @@ local/
   evt_similarities.npz  evt_similarities_497.npz  output of evt_similarities.py for the 483 donors of the analysis and for the 497 donors of the cohorts kept
   donors_left_out.json  query_gbp.json       output of donors_left_out.py and of query_sizes.py
   crocodeel_nielsen_li/nielsen_li.conta.tsv  CroCoDeEL on the species tables of Nielsen and Li merged
-  nielsen_li_validation/                     ena_PRJEB1220.tsv, ena_PRJEB5224.tsv (ENA), shared_donors_runs.tsv, reverse/prep.json, reverse/answers.jsonl
+  nielsen_li_validation/                     ena_PRJEB1220.tsv, ena_PRJEB5224.tsv (ENA), shared_donors_runs.tsv, reverse/prep.json, reverse/answers.jsonl, forward/prep.json, forward/answers.jsonl
   costea_same_people/                        ena_PRJEB*.tsv, ena_studies.tsv (ENA), biosamples.json (BioSamples), pairs.tsv, reads_compare_first_tile.json, trim_filter_first_tile.json, relabel.json
   humancheck/all558/                         outputs of the human-DNA check (final_table.csv, join_final_table.csv, pool_final_ranks.csv, *_summary.json), all558_runs.json, pairs_service.json (all558_pairs.py),
                                              run_projects.json (run_projects.py) and stat_per_run.json (the counts of the NCBI taxonomic analysis, STAT, of the 1,116 runs of the check; R. Faure, 8 November 2026)
@@ -121,9 +121,11 @@ python3 -I code/upstream/04_aggregates/costea_trim_filter.py local/costea_same_p
 python3 -I code/upstream/04_aggregates/crocodeel_nielsen_li.py local/crocodeel_nielsen_li                                                          # CroCoDeEL on the merged tables of Nielsen and Li (Supplementary Fig. 4C)
 python3 -I code/upstream/04_aggregates/reverse_queries_prep.py     # the 45 Li samples of the patients that carry the same identifier in Nielsen: local/nielsen_li_validation/reverse/prep.json
 python3 -I code/upstream/04_aggregates/reverse_queries_query.py    # their 5,000 nearest runs (25 October 2026): local/nielsen_li_validation/reverse/answers.jsonl
+python3 -I code/upstream/04_aggregates/forward_queries_prep.py     # the Nielsen sample of the 9 patients of both cohorts with a single Nielsen sample: local/nielsen_li_validation/forward/prep.json
+python3 -I code/upstream/04_aggregates/forward_queries_query.py    # their 5,000 nearest runs (2 December 2026): local/nielsen_li_validation/forward/answers.jsonl
 ```
-The first six are verified. `costea_reads_compare.py` and `costea_trim_filter.py` need the network, `crocodeel_nielsen_li.py` needs CroCoDeEL 1.3.1 (set `CROCODEEL` to its executable) and the reverse queries need the service: not re-run. `reverse_queries_prep.py` reads
-`local/nielsen_li_validation/ena_PRJEB5224.tsv` and `shared_donors_runs.tsv`.
+The first six are verified. `costea_reads_compare.py` and `costea_trim_filter.py` need the network, `crocodeel_nielsen_li.py` needs CroCoDeEL 1.3.1 (set `CROCODEEL` to its executable) and the reverse and forward queries need the service: not re-run. `reverse_queries_prep.py` reads
+`local/nielsen_li_validation/ena_PRJEB5224.tsv` and `shared_donors_runs.tsv`; `forward_queries_prep.py` reads `local/nielsen_li_validation/ena_PRJEB1220.tsv` and files of `local/adultes_data_v2/`.
 
 ### 5. Human DNA in the samples (`05_human_dna/`)
 

@@ -1,0 +1,67 @@
+{
+ "q": [
+  {
+   "run": "ERR209607",
+   "subject": "O2_UC36",
+   "sample": "O2_UC36_2",
+   "layout": "PAIRED",
+   "bases": 3982600503
+  },
+  {
+   "run": "ERR209707",
+   "subject": "V1_CD20",
+   "sample": "V1_CD20_4",
+   "layout": "PAIRED",
+   "bases": 4146591297
+  },
+  {
+   "run": "ERR209835",
+   "subject": "V1_UC38",
+   "sample": "V1_UC38_0",
+   "layout": "PAIRED",
+   "bases": 3016006995
+  },
+  {
+   "run": "ERR209837",
+   "subject": "V1_UC39",
+   "sample": "V1_UC39_0",
+   "layout": "PAIRED",
+   "bases": 3559048571
+  },
+  {
+   "run": "ERR209839",
+   "subject": "V1_UC40",
+   "sample": "V1_UC40_0",
+   "layout": "PAIRED",
+   "bases": 3439476920
+  },
+  {
+   "run": "ERR209853",
+   "subject": "V1_UC47",
+   "sample": "V1_UC47_0",
+   "layout": "PAIRED",
+   "bases": 3951843056
+  },
+  {
+   "run": "ERR209881",
+   "subject": "V1_UC54",
+   "sample": "V1_UC54_0",
+   "layout": "PAIRED",
+   "bases": 4054904373
+  },
+  {
+   "run": "ERR209890",
+   "subject": "V1_UC56",
+   "sample": "V1_UC56_0",
+   "layout": "PAIRED",
+   "bases": 3064847772
+  },
+  {
+   "run": "ERR209894",
+   "subject": "V1_UC58",
+   "sample": "V1_UC58_0",
+   "layout": "PAIRED",
+   "bases": 3288126702
+  }
+ ]
+}
